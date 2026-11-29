@@ -1,0 +1,142 @@
+diff --git a/realtime_vc_engine.py b/realtime_vc_engine.py
+index 935e373..4870334 100644
+--- a/realtime_vc_engine.py
++++ b/realtime_vc_engine.py
+@@ -6,6 +6,8 @@ import json
+ import threading
+ import traceback
+ import warnings
++from pathlib import Path
++from tempfile import NamedTemporaryFile
+ import yaml
+ import re
+ import numpy as np
+@@ -121,7 +123,8 @@ class RealtimeVCEngine:
+         # Load models
+         print(f"Loading models on {self.device}...")
+         self.model_set = self._load_models(args)
+-        self.vad_model = AutoModel(model="fsmn-vad", model_revision="v2.0.4", disable_pbar=True, log_level="ERROR", disable_update=True)
++        self.vad_model = AutoModel(model="funasr/fsmn-vad", hub="hf", device="cpu",
++                                   disable_pbar=True, log_level="ERROR", disable_update=True)
+         
+         # Devices
+         self.hostapis = []
+@@ -257,7 +260,8 @@ class RealtimeVCEngine:
+             hubert_model = HubertModel.from_pretrained(hubert_model_name)
+             hubert_model = hubert_model.to(self.device)
+             hubert_model = hubert_model.eval()
+-            hubert_model = hubert_model.half()
++            tokenizer_dtype = torch.float32 if self.device.type == "cpu" else torch.float16
++            hubert_model = hubert_model.to(tokenizer_dtype)
+ 
+             def semantic_fn(waves_16k):
+                 ori_waves_16k_input_list = [waves_16k[bib].cpu().numpy() for bib in range(len(waves_16k))]
+@@ -267,20 +271,45 @@ class RealtimeVCEngine:
+                                                       padding=True,
+                                                       sampling_rate=16000).to(self.device)
+                 with torch.no_grad():
+-                    ori_outputs = hubert_model(ori_inputs.input_values.half())
++                    ori_outputs = hubert_model(ori_inputs.input_values.to(tokenizer_dtype))
+                 S_ori = ori_outputs.last_hidden_state.float()
+                 return S_ori
+ 
+         elif speech_tokenizer_type == 'xlsr':
+-            from transformers import Wav2Vec2FeatureExtractor, Wav2Vec2Model
++            from accelerate import init_empty_weights
++            from huggingface_hub import hf_hub_download
++            from transformers import Wav2Vec2Config, Wav2Vec2FeatureExtractor, Wav2Vec2Model
+             model_name = config['model_params']['speech_tokenizer']['name']
+             output_layer = config['model_params']['speech_tokenizer']['output_layer']
+             wav2vec_feature_extractor = Wav2Vec2FeatureExtractor.from_pretrained(model_name)
+-            wav2vec_model = Wav2Vec2Model.from_pretrained(model_name)
+-            wav2vec_model.encoder.layers = wav2vec_model.encoder.layers[:output_layer]
++            wav2vec_config = Wav2Vec2Config.from_pretrained(model_name, num_hidden_layers=output_layer)
++            with init_empty_weights():
++                wav2vec_model = Wav2Vec2Model(wav2vec_config)
++            trimmed = Path(SCRIPT_DIR) / "checkpoints" / f"{model_name.replace('/', '--')}-{output_layer}.pt"
++            if not trimmed.is_file():
++                checkpoint = hf_hub_download(model_name, "pytorch_model.bin")
++                weights = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
++                selected = {
++                    key: tensor for key, tensor in weights.items()
++                    if key.startswith("wav2vec2.") and (".encoder.layers." not in key
++                    or int(key.split(".")[3]) < output_layer)
++                }
++                with NamedTemporaryFile(dir=trimmed.parent, suffix=".pt", delete=False) as temp:
++                    temp_path = Path(temp.name)
++                try:
++                    torch.save(selected, temp_path)
++                    temp_path.replace(trimmed)
++                finally:
++                    temp_path.unlink(missing_ok=True)
++                del weights, selected
++            state = torch.load(trimmed, map_location="cpu", weights_only=True, mmap=False)
++            state = {name.removeprefix("wav2vec2."): tensor for name, tensor in state.items()}
++            wav2vec_model.load_state_dict(state, strict=True, assign=True)
++            del state
+             wav2vec_model = wav2vec_model.to(self.device)
+             wav2vec_model = wav2vec_model.eval()
+-            wav2vec_model = wav2vec_model.half()
++            tokenizer_dtype = torch.float32 if self.device.type == "cpu" else torch.float16
++            wav2vec_model = wav2vec_model.to(tokenizer_dtype)
+ 
+             def semantic_fn(waves_16k):
+                 ori_waves_16k_input_list = [waves_16k[bib].cpu().numpy() for bib in range(len(waves_16k))]
+@@ -290,7 +319,7 @@ class RealtimeVCEngine:
+                                                        padding=True,
+                                                        sampling_rate=16000).to(self.device)
+                 with torch.no_grad():
+-                    ori_outputs = wav2vec_model(ori_inputs.input_values.half())
++                    ori_outputs = wav2vec_model(ori_inputs.input_values.to(tokenizer_dtype))
+                 S_ori = ori_outputs.last_hidden_state.float()
+                 return S_ori
+         else:
+@@ -555,8 +584,9 @@ class RealtimeVCEngine:
+             self._prepare_buffers()
+             self.flag_vc = True
+ 
+-            if "WASAPI" in self.config.sg_hostapi and self.config.wasapi_exclusive:
+-                extra_settings = sd.WasapiSettings(exclusive=True)
++            if "WASAPI" in self.config.sg_hostapi:
++                exclusive = self.config.wasapi_exclusive
++                extra_settings = sd.WasapiSettings(exclusive=exclusive, auto_convert=not exclusive)
+             else:
+                 extra_settings = None
+                 
+@@ -642,7 +672,8 @@ class RealtimeVCEngine:
+         if self.ce_dit_difference != cd_difference:
+             self.ce_dit_difference = cd_difference
+         
+-        reference_changed = self.reference_wav_name != self.config.reference_audio_path
++        reference_path = self.config.reference_audio_path
++        reference_changed = self.reference_wav_name != reference_path
+         if self.prompt_condition is None or reference_changed or self.prompt_len != max_prompt_length:
+             self.prompt_len = max_prompt_length
+             print(f"Setting max prompt length to {max_prompt_length} seconds.")
+@@ -651,7 +682,7 @@ class RealtimeVCEngine:
+                 # only loads the reference once, so without this a mid-stream switch
+                 # would rebuild the prompt from the PREVIOUS file's audio and keep
+                 # converting to the old voice.
+-                self.reference_wav, _ = librosa.load(self.config.reference_audio_path, sr=sr)
++                self.reference_wav, _ = librosa.load(reference_path, sr=sr)
+             # Re-process reference wav
+             ref_wav_slice = self.reference_wav[:int(sr * self.prompt_len)]
+             reference_wav_tensor = torch.from_numpy(ref_wav_slice).to(self.device)
+@@ -669,7 +700,7 @@ class RealtimeVCEngine:
+             self.prompt_condition = model.length_regulator(
+                 S_ori, ylens=target2_lengths, n_quantizers=3, f0=None
+             )[0]
+-            self.reference_wav_name = self.config.reference_audio_path
++            self.reference_wav_name = reference_path
+ 
+         converted_waves_16k = input_wav_res
+         
+@@ -684,7 +715,7 @@ class RealtimeVCEngine:
+         )[0]
+         cat_condition = torch.cat([self.prompt_condition, cond], dim=1)
+         
+-        with torch.autocast(device_type=self.device.type, dtype=torch.float16 if self.fp16 else torch.float32):
++        with torch.autocast(device_type=self.device.type, dtype=torch.float16, enabled=self.fp16):
+             vc_target = model.cfm.inference(
+                 cat_condition,
+                 torch.LongTensor([cat_condition.size(1)]).to(self.mel2.device),

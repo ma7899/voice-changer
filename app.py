@@ -12,10 +12,14 @@ import characters
 import engine
 from catalog import ACCENT, BG, MUTED, PANEL, TEXT as FG, Catalog
 from hero_effects import hero_effect
+from neural import NeuralVoice
+from recording import Recording
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_FILE = os.path.join(HERE, "settings.json")
 VBCABLE_URL = "https://vb-audio.com/Cable/"
+NEURAL_MODE = "Neural (Seed-VC)"
+CLASSIC_MODE = "Classic effects"
 
 GOOD = "#3fb950"
 
@@ -33,6 +37,8 @@ class App:
         self.root = root
         self.settings = load_settings()
         self.eng = engine.AudioEngine()
+        self.neural = NeuralVoice()
+        self.hero_mode = self.settings.get("voice_mode", NEURAL_MODE)
         self.chars = []
         self.current = None  # selected character dict
         self.params = dict(engine.DEFAULTS)
@@ -76,10 +82,16 @@ class App:
         s.configure("Accent.TButton", background=ACCENT, foreground=BG, font=("Segoe UI Semibold", 11),
                     padding=8)
         s.map("Accent.TButton", background=[("active", "#cbbbff")])
-        s.configure("TCombobox", fieldbackground=PANEL, background="#2d333d", foreground=FG, arrowcolor=FG)
+        s.configure("TCombobox", fieldbackground="#252236", background="#302b43",
+                    foreground=FG, arrowcolor=FG, selectbackground="#493b6d", selectforeground=FG)
+        s.map("TCombobox", fieldbackground=[("disabled", PANEL), ("readonly", "#252236")],
+              foreground=[("disabled", MUTED), ("readonly", FG)],
+              selectbackground=[("readonly", "#493b6d")], selectforeground=[("readonly", FG)])
         s.configure("TCheckbutton", background=PANEL, foreground=FG)
         self.root.option_add("*TCombobox*Listbox.background", PANEL)
         self.root.option_add("*TCombobox*Listbox.foreground", FG)
+        self.root.option_add("*TCombobox*Listbox.selectBackground", "#493b6d")
+        self.root.option_add("*TCombobox*Listbox.selectForeground", FG)
 
     def _build(self):
         root = self.root
@@ -100,9 +112,14 @@ class App:
             row=0, column=0, sticky="w", pady=(3, 10))
         desc = ttk.Frame(right, style="Panel.TFrame", padding=12)
         desc.grid(row=1, column=0, sticky="ew", pady=(0, 12))
+        self.voice_mode = ttk.Combobox(desc, state="readonly", width=18,
+                                      values=(NEURAL_MODE, CLASSIC_MODE))
+        self.voice_mode.set(CLASSIC_MODE)
+        self.voice_mode.pack(side="right")
+        self.voice_mode.bind("<<ComboboxSelected>>", self._change_voice_mode)
         self.lbl_name = ttk.Label(desc, text="", style="Big.TLabel")
         self.lbl_name.pack(anchor="w")
-        self.lbl_desc = ttk.Label(desc, text="", style="Muted.TLabel", wraplength=360, justify="left")
+        self.lbl_desc = ttk.Label(desc, text="", style="Muted.TLabel", wraplength=275, justify="left")
         self.lbl_desc.pack(anchor="w", pady=(2, 0))
 
         route = ttk.LabelFrame(right, text=" Audio routing ", padding=10)
@@ -121,8 +138,9 @@ class App:
         self.btn_start = ttk.Button(row, text="Start", style="Accent.TButton", command=self._toggle, width=10)
         self.btn_start.pack(side="left")
         self.bypass = tk.BooleanVar(value=False)
-        ttk.Checkbutton(row, text="Bypass (normal voice)", variable=self.bypass,
-                        command=lambda: self.eng.set_bypass(self.bypass.get())).pack(side="left", padx=12)
+        self.bypass_check = ttk.Checkbutton(row, text="Bypass (normal voice)", variable=self.bypass,
+                                           command=lambda: self.eng.set_bypass(self.bypass.get()))
+        self.bypass_check.pack(side="left", padx=12)
         meters = ttk.Frame(row, style="Panel.TFrame")
         meters.pack(side="right")
         self.meter_in = self._meter(meters, "MIC")
@@ -168,6 +186,8 @@ class App:
         ttk.Button(btns, text="Revert", command=self._revert).pack(side="left", padx=6)
         self.btn_delete = ttk.Button(btns, text="Delete preset", command=self._delete)
         self.btn_delete.pack(side="left")
+        self.recording = Recording(right, self)
+        self.recording.grid(row=5, column=0, sticky="ew", pady=(10, 0))
 
     def _combo(self, parent, row, label):
         ttk.Label(parent, text=label, style="Panel.TLabel").grid(row=row, column=0, sticky="w", padx=(0, 10), pady=3)
@@ -194,15 +214,51 @@ class App:
         self._on_select(target)
 
     def _on_select(self, c):
+        if not c.get("hero_id") and self.neural.process:
+            self._stop_neural()
         self.current = c
         self.lbl_name.configure(text=c["name"])
         self.lbl_desc.configure(text=c.get("desc", ""))
         self.btn_delete.state(["disabled"] if c["builtin"] else ["!disabled"])
         self._apply_params(engine.full_params(c.get("params", {})))
+        self._update_mode_controls()
 
     def _on_hero(self, hero):
         if (self.current or {}).get("hero_id") != hero["id"]:
             self._on_select(hero_effect(hero))
+            if self.neural.process:
+                try:
+                    self.neural.select(hero["id"])
+                    self.lbl_status.configure(text="Switching neural hero reference…")
+                except OSError:
+                    self._stop_neural()
+                    self.lbl_status.configure(text="Seed-VC stopped while switching heroes. See .neural/seed-vc.log.")
+            elif self.eng.running and self._uses_neural():
+                self.eng.stop()
+                self._start_neural()
+
+    def _uses_neural(self):
+        return bool((self.current or {}).get("hero_id")) and self.hero_mode == NEURAL_MODE
+
+    def _change_voice_mode(self, _event=None):
+        mode = self.voice_mode.get()
+        if mode == self.hero_mode:
+            return
+        self.hero_mode = mode
+        if self.neural.process or self.eng.running:
+            self._toggle()
+            self._toggle()
+        self._update_mode_controls()
+
+    def _update_mode_controls(self):
+        hero = bool((self.current or {}).get("hero_id"))
+        self.voice_mode.configure(state="readonly" if hero else "disabled")
+        self.voice_mode.set(self.hero_mode if hero else CLASSIC_MODE)
+        self.lbl_desc.configure(text="Dota 2 · Neural voice conversion" if self._uses_neural()
+                                else (self.current or {}).get("desc", ""))
+        self.bypass_check.state(["disabled"] if self._uses_neural() else ["!disabled"])
+        for slider in self.sliders.values():
+            slider.configure(state="disabled" if self._uses_neural() else "normal")
 
     def _apply_params(self, p):
         # keep the user's mic gain / gate across character switches
@@ -212,7 +268,10 @@ class App:
         self.params = p
         self._loading = True
         for k, sc in self.sliders.items():
+            sc.configure(state="normal")
             sc.set(p[k])
+            if self._uses_neural():
+                sc.configure(state="disabled")
         self._loading = False
         self.eng.set_params(p)
 
@@ -267,7 +326,7 @@ class App:
         self.outputs = engine.list_devices(api, "output")
         self.cb_in["values"] = [n for _, n in self.inputs]
         self.cb_out["values"] = [n for _, n in self.outputs]
-        self.cb_mon["values"] = ["(off)"] + [n for _, n in self.outputs]
+        self.cb_mon["values"] = ["(off)"] + [n for _, n in self.outputs if self._is_playback_device(n)]
 
         def pick(cb, names, saved, prefer, avoid):
             if first and saved in names:
@@ -326,10 +385,19 @@ class App:
 
     # ------------------------------------------------------------------ run
     def _toggle(self):
+        if self.recording.stream or self.recording.process:
+            self.recording.status.configure(text="Finish the recording first.")
+            return
+        if self.neural.process:
+            self._stop_neural()
+            return
         if self.eng.running:
             self.eng.stop()
             self.btn_start.configure(text="Start")
             self._check_routing()
+            return
+        if self._uses_neural():
+            self._start_neural()
             return
         in_dev = self._dev_index(self.inputs, self.cb_in.get())
         out_dev = self._dev_index(self.outputs, self.cb_out.get())
@@ -349,7 +417,33 @@ class App:
         self.lbl_status.configure(text="Running - talk into your mic. Your game should use 'CABLE Output' as its microphone.")
         self._save_settings()
 
+    def _start_neural(self):
+        try:
+            if not self.cb_in.get() or not self.cb_out.get():
+                raise RuntimeError("Choose a microphone and output device first.")
+            monitor = self.cb_mon.get()
+            self.neural.start(self.current["hero_id"], self.cb_api.get(),
+                              self.cb_in.get(), self.cb_out.get(),
+                              None if monitor == "(off)" else monitor)
+        except (OSError, RuntimeError) as error:
+            self.btn_start.configure(text="Start")
+            self.lbl_status.configure(text=str(error))
+            return
+        self.btn_start.configure(text="Stop")
+        self.lbl_status.configure(text="Preparing neural voice conversion…")
+        self._save_settings()
+
+    def _stop_neural(self):
+        self.neural.stop()
+        self.btn_start.configure(text="Start")
+        self._check_routing()
+
     def _tick(self):
+        self.recording.tick()
+        for message in self.neural.poll():
+            self.lbl_status.configure(text=message["detail"])
+        if not self.neural.process and not self.eng.running and self.btn_start.cget("text") == "Stop":
+            self.btn_start.configure(text="Start")
         for (c, bar), lvl in ((self.meter_in, self.eng.in_level), (self.meter_out, self.eng.out_level)):
             w = int(110 * min(1.0, lvl))
             c.coords(bar, 0, 0, w, 12)
@@ -362,7 +456,7 @@ class App:
     def _save_settings(self):
         data = {"hostapi": self.cb_api.get(), "input": self.cb_in.get(), "output": self.cb_out.get(),
                 "monitor": self.cb_mon.get(), "character": self.current["name"] if self.current else None,
-                "hero_id": (self.current or {}).get("hero_id")}
+                "hero_id": (self.current or {}).get("hero_id"), "voice_mode": self.hero_mode}
         try:
             with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
@@ -371,6 +465,8 @@ class App:
 
     def _on_close(self):
         self._save_settings()
+        self.recording.close()
+        self.neural.stop()
         self.catalog.close()
         self.eng.stop()
         self.root.destroy()

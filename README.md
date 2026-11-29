@@ -14,14 +14,47 @@ Dota 2 / Discord / Steam / any app records from ◄── "CABLE Output" ◄┘
 
 ## Voice library
 
-Open **Games → Dota 2** to browse the Valve roster. Search by hero name and select
-a card to apply its approximate effect to the live microphone. Click **Play original**
-to hear that hero's recorded in-game voice.
+Open **Games → Dota 2**, search for a hero, then choose **Neural (Seed-VC)** and
+press **Start**. The local model uses the hero's recorded samples as a reference
+for the timbre of your live speech. Select another hero to change the reference
+while running. **Play original** plays the original clip separately.
 Previews play on a physical speaker or headphone output. Portraits and samples
 are downloaded on demand and cached locally in `.media-cache/`.
 
 **Voice Studio** contains the adjustable microphone effects and saved presets.
 Hero effects can also be adjusted or saved as custom presets. **Films** currently contains no titles.
+
+### Local neural conversion
+
+Install Python 3.10, then from PowerShell run
+`powershell -NoProfile -ExecutionPolicy Bypass -File .\setup_neural.ps1`.
+This sets up a separate CPU environment with [Seed-VC Realtime](https://github.com/jiaheguo521/seed-vc-realtime).
+On first start the backend downloads model weights. In neural mode the selected
+output device receives converted audio. Set it to **CABLE Input** for games and
+choose **CABLE Output** in the game.
+Use **Hear yourself on** to monitor the processed voice through headphones or
+speakers in either mode. Choose the monitoring device before pressing **Start**.
+**Classic effects** enables the adjustable DSP controls.
+To audition a take, stop live audio, select a voice, press **Record** in
+**Record & play**, then press **Stop recording** or wait eight seconds.
+Use **Play recording** once processing finishes. Neural takes use file
+conversion, so CPU speed affects the wait time instead of the playback.
+See `.neural/seed-vc.log` for model and audio device errors.
+For an NVIDIA GPU with a compatible driver, pass `-Cuda` to the setup script
+to install the CUDA 12.6 backend instead of the CPU build.
+
+Neural output quality varies with the original line. Heroes whose samples are
+mostly whistles, creature noises, or heavily processed dialogue may have weaker
+voice matches. CPU streaming latency and dropouts depend on hardware.
+
+To prepare the full local hero pack, run
+`.\.venv\Scripts\python.exe prepare_voice_pack.py`. It downloads and validates
+the original previews, portraits, and neural references for the roster. Once the
+pack and the Seed-VC model weights are installed, switching heroes can use local
+files. Model weights are shared across heroes, with a separate reference for each
+hero. After a successful model load, subsequent neural starts use the model
+cache offline. If you need to restore deleted model weights, remove the
+`.neural/offline-model-ready` marker and start neural mode again.
 
 Hero portraits and roster come from [Valve](https://www.dota2.com/heroes).
 The [Dota 2 sounds archive](https://huggingface.co/datasets/Sqls1/dota2-sounds)

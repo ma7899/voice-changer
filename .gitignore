@@ -6,3 +6,4 @@ user_characters.json
 demo_out/
 sample.wav
 .media-cache/
+.neural/
