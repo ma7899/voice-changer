@@ -1,0 +1,764 @@
+[
+  {
+    "id": "abaddon",
+    "name": "Abaddon",
+    "attribute": 3,
+    "sample": "sounds/vo/abaddon/abad_spawn_01.mp3"
+  },
+  {
+    "id": "alchemist",
+    "name": "Alchemist",
+    "attribute": 0,
+    "sample": "sounds/vo/alchemist/alch_spawn_01.mp3"
+  },
+  {
+    "id": "ancient_apparition",
+    "name": "Ancient Apparition",
+    "attribute": 2,
+    "sample": "sounds/vo/ancient_apparition/appa_spawn_01.mp3"
+  },
+  {
+    "id": "antimage",
+    "name": "Anti-Mage",
+    "attribute": 1,
+    "sample": "sounds/vo/antimage/amp_wei_spawn_01_02.mp3"
+  },
+  {
+    "id": "arc_warden",
+    "name": "Arc Warden",
+    "attribute": 3,
+    "sample": "sounds/vo/arc_warden/arcwar_spawn_01.mp3"
+  },
+  {
+    "id": "axe",
+    "name": "Axe",
+    "attribute": 0,
+    "sample": "sounds/vo/axe/auto_axe_spawn_01.mp3"
+  },
+  {
+    "id": "bane",
+    "name": "Bane",
+    "attribute": 3,
+    "sample": "sounds/vo/bane/bane_spawn_01.mp3"
+  },
+  {
+    "id": "batrider",
+    "name": "Batrider",
+    "attribute": 3,
+    "sample": "sounds/vo/batrider/bat_spawn_01.mp3"
+  },
+  {
+    "id": "beastmaster",
+    "name": "Beastmaster",
+    "attribute": 3,
+    "sample": "sounds/vo/beastmaster/beas_spawn_01.mp3"
+  },
+  {
+    "id": "bloodseeker",
+    "name": "Bloodseeker",
+    "attribute": 1,
+    "sample": "sounds/vo/bloodseeker/blod_spawn_01.mp3"
+  },
+  {
+    "id": "bounty_hunter",
+    "name": "Bounty Hunter",
+    "attribute": 1,
+    "sample": "sounds/vo/bounty_hunter/bount_spawn_01.mp3"
+  },
+  {
+    "id": "brewmaster",
+    "name": "Brewmaster",
+    "attribute": 3,
+    "sample": "sounds/vo/brewmaster/brew_spawn_01.mp3"
+  },
+  {
+    "id": "bristleback",
+    "name": "Bristleback",
+    "attribute": 0,
+    "sample": "sounds/vo/bristleback/auto_bristle_spawn_01.mp3"
+  },
+  {
+    "id": "broodmother",
+    "name": "Broodmother",
+    "attribute": 1,
+    "sample": "sounds/vo/broodmother/broo_ability_spawn_01.mp3"
+  },
+  {
+    "id": "centaur",
+    "name": "Centaur Warrunner",
+    "attribute": 0,
+    "sample": "sounds/vo/centaur/cent_spawn_01.mp3"
+  },
+  {
+    "id": "chaos_knight",
+    "name": "Chaos Knight",
+    "attribute": 0,
+    "sample": "sounds/vo/chaos_knight/chaknight_spawn_01.mp3"
+  },
+  {
+    "id": "chen",
+    "name": "Chen",
+    "attribute": 2,
+    "sample": "sounds/vo/chen/chen_spawn_01.mp3"
+  },
+  {
+    "id": "clinkz",
+    "name": "Clinkz",
+    "attribute": 1,
+    "sample": "sounds/vo/clinkz/clinkz_spawn_01.mp3"
+  },
+  {
+    "id": "rattletrap",
+    "name": "Clockwerk",
+    "attribute": 0,
+    "sample": "sounds/vo/rattletrap/ratt_spawn_01.mp3"
+  },
+  {
+    "id": "crystal_maiden",
+    "name": "Crystal Maiden",
+    "attribute": 2,
+    "sample": "sounds/vo/crystalmaiden/cm_spawn_01.mp3"
+  },
+  {
+    "id": "dark_seer",
+    "name": "Dark Seer",
+    "attribute": 2,
+    "sample": "sounds/vo/dark_seer/dkseer_spawn_01.mp3"
+  },
+  {
+    "id": "dark_willow",
+    "name": "Dark Willow",
+    "attribute": 2,
+    "sample": "sounds/vo/dark_willow/helmet_sylph_spawn_01.mp3"
+  },
+  {
+    "id": "dawnbreaker",
+    "name": "Dawnbreaker",
+    "attribute": 0,
+    "sample": "sounds/vo/dawnbreaker/valora_spawn_01.mp3"
+  },
+  {
+    "id": "dazzle",
+    "name": "Dazzle",
+    "attribute": 3,
+    "sample": "sounds/vo/dazzle/dazz_spawn_01.mp3"
+  },
+  {
+    "id": "death_prophet",
+    "name": "Death Prophet",
+    "attribute": 3,
+    "sample": "sounds/vo/death_prophet/dpro_spawn_01.mp3"
+  },
+  {
+    "id": "disruptor",
+    "name": "Disruptor",
+    "attribute": 2,
+    "sample": "sounds/vo/disruptor/dis_spawn_01.mp3"
+  },
+  {
+    "id": "doom_bringer",
+    "name": "Doom",
+    "attribute": 0,
+    "sample": "sounds/vo/doom_bringer/doom_spawn_01.mp3"
+  },
+  {
+    "id": "dragon_knight",
+    "name": "Dragon Knight",
+    "attribute": 0,
+    "sample": "sounds/vo/dragon_knight/dk_davion_spawn_01.mp3"
+  },
+  {
+    "id": "drow_ranger",
+    "name": "Drow Ranger",
+    "attribute": 1,
+    "sample": "sounds/vo/drowranger/dro_spawn_01.mp3"
+  },
+  {
+    "id": "earth_spirit",
+    "name": "Earth Spirit",
+    "attribute": 0,
+    "sample": "sounds/vo/earth_spirit/earthspi_spawn_01.mp3"
+  },
+  {
+    "id": "earthshaker",
+    "name": "Earthshaker",
+    "attribute": 0,
+    "sample": "sounds/vo/earthshaker/earth_arcana_spawn_01_05.mp3"
+  },
+  {
+    "id": "elder_titan",
+    "name": "Elder Titan",
+    "attribute": 0,
+    "sample": "sounds/vo/elder_titan/elder_spawn_01.mp3"
+  },
+  {
+    "id": "ember_spirit",
+    "name": "Ember Spirit",
+    "attribute": 1,
+    "sample": "sounds/vo/ember_spirit/embr_spawn_01.mp3"
+  },
+  {
+    "id": "enchantress",
+    "name": "Enchantress",
+    "attribute": 2,
+    "sample": "sounds/vo/enchantress/ench_spawn_01.mp3"
+  },
+  {
+    "id": "enigma",
+    "name": "Enigma",
+    "attribute": 3,
+    "sample": "sounds/vo/enigma/enig_spawn_01.mp3"
+  },
+  {
+    "id": "faceless_void",
+    "name": "Faceless Void",
+    "attribute": 1,
+    "sample": "sounds/vo/faceless_void/face_spawn_01.mp3"
+  },
+  {
+    "id": "grimstroke",
+    "name": "Grimstroke",
+    "attribute": 2,
+    "sample": "sounds/vo/grimstroke/grimstroke_spawn_01_02.mp3"
+  },
+  {
+    "id": "gyrocopter",
+    "name": "Gyrocopter",
+    "attribute": 1,
+    "sample": "sounds/vo/gyrocopter/gyro_spawn_01.mp3"
+  },
+  {
+    "id": "hoodwink",
+    "name": "Hoodwink",
+    "attribute": 1,
+    "sample": "sounds/vo/hoodwink/hoodwink_move_01.mp3"
+  },
+  {
+    "id": "huskar",
+    "name": "Huskar",
+    "attribute": 0,
+    "sample": "sounds/vo/huskar/husk_spawn_01.mp3"
+  },
+  {
+    "id": "invoker",
+    "name": "Invoker",
+    "attribute": 2,
+    "sample": "sounds/vo/invoker/invo_spawn_01.mp3"
+  },
+  {
+    "id": "wisp",
+    "name": "Io",
+    "attribute": 3,
+    "sample": "sounds/vo/wisp/all_runes_pickup.wav"
+  },
+  {
+    "id": "jakiro",
+    "name": "Jakiro",
+    "attribute": 2,
+    "sample": "sounds/vo/jakiro/jak_spawn_01.mp3"
+  },
+  {
+    "id": "juggernaut",
+    "name": "Juggernaut",
+    "attribute": 1,
+    "sample": "sounds/vo/juggernaut/jug_arc_spawn_01.mp3"
+  },
+  {
+    "id": "keeper_of_the_light",
+    "name": "Keeper of the Light",
+    "attribute": 2,
+    "sample": "sounds/vo/keeper_of_the_light/keep_spawn_01.mp3"
+  },
+  {
+    "id": "kez",
+    "name": "Kez",
+    "attribute": 1,
+    "sample": "sounds/vo/kez/kez_move_01.mp3"
+  },
+  {
+    "id": "kunkka",
+    "name": "Kunkka",
+    "attribute": 0,
+    "sample": "sounds/vo/kunkka/kunk_spawn_01.mp3"
+  },
+  {
+    "id": "largo",
+    "name": "Largo",
+    "attribute": 0,
+    "sample": "sounds/vo/largo/largo_jam_move_01.mp3"
+  },
+  {
+    "id": "legion_commander",
+    "name": "Legion Commander",
+    "attribute": 0,
+    "sample": "sounds/vo/legion_commander/auto_legcom_econ_spawn_01.mp3"
+  },
+  {
+    "id": "leshrac",
+    "name": "Leshrac",
+    "attribute": 2,
+    "sample": "sounds/vo/leshrac/lesh_spawn_01.mp3"
+  },
+  {
+    "id": "lich",
+    "name": "Lich",
+    "attribute": 2,
+    "sample": "sounds/vo/lich/lich_spawn_01.mp3"
+  },
+  {
+    "id": "life_stealer",
+    "name": "Lifestealer",
+    "attribute": 0,
+    "sample": "sounds/vo/life_stealer/lifest_spawn_01.mp3"
+  },
+  {
+    "id": "lina",
+    "name": "Lina",
+    "attribute": 2,
+    "sample": "sounds/vo/lina/lina_spawn_01.mp3"
+  },
+  {
+    "id": "lion",
+    "name": "Lion",
+    "attribute": 2,
+    "sample": "sounds/vo/lion/lion_spawn_01.mp3"
+  },
+  {
+    "id": "lone_druid",
+    "name": "Lone Druid",
+    "attribute": 1,
+    "sample": "sounds/vo/lone_druid/lone_druid_bearform_spawn_01.mp3"
+  },
+  {
+    "id": "luna",
+    "name": "Luna",
+    "attribute": 1,
+    "sample": "sounds/vo/luna/luna_spawn_01.mp3"
+  },
+  {
+    "id": "lycan",
+    "name": "Lycan",
+    "attribute": 0,
+    "sample": "sounds/vo/lycan/lycan_spawn_01.mp3"
+  },
+  {
+    "id": "magnataur",
+    "name": "Magnus",
+    "attribute": 3,
+    "sample": "sounds/vo/magnataur/magn_spawn_01.mp3"
+  },
+  {
+    "id": "marci",
+    "name": "Marci",
+    "attribute": 3,
+    "sample": "sounds/vo/marci/marci_move_2.wav"
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "attribute": 0,
+    "sample": "sounds/vo/mars/mars_move_01.mp3"
+  },
+  {
+    "id": "medusa",
+    "name": "Medusa",
+    "attribute": 1,
+    "sample": "sounds/vo/medusa/medus_spawn_01.mp3"
+  },
+  {
+    "id": "meepo",
+    "name": "Meepo",
+    "attribute": 3,
+    "sample": "sounds/vo/meepo/meepo_spawn_01.mp3"
+  },
+  {
+    "id": "mirana",
+    "name": "Mirana",
+    "attribute": 1,
+    "sample": "sounds/vo/mirana/mir_spawn_01.mp3"
+  },
+  {
+    "id": "monkey_king",
+    "name": "Monkey King",
+    "attribute": 1,
+    "sample": "sounds/vo/monkey_king/monkey_crown_move_01.mp3"
+  },
+  {
+    "id": "morphling",
+    "name": "Morphling",
+    "attribute": 1,
+    "sample": "sounds/vo/morphling/auto_mrph_spawn_01.mp3"
+  },
+  {
+    "id": "muerta",
+    "name": "Muerta",
+    "attribute": 2,
+    "sample": "sounds/vo/muerta/eth_muerta_spawn_01.mp3"
+  },
+  {
+    "id": "naga_siren",
+    "name": "Naga Siren",
+    "attribute": 1,
+    "sample": "sounds/vo/naga_siren/naga_spawn_01.mp3"
+  },
+  {
+    "id": "furion",
+    "name": "Nature's Prophet",
+    "attribute": 3,
+    "sample": "sounds/vo/furion/furi_spawn_01.mp3"
+  },
+  {
+    "id": "necrolyte",
+    "name": "Necrophos",
+    "attribute": 2,
+    "sample": "sounds/vo/necrolyte/necr_spawn_01.mp3"
+  },
+  {
+    "id": "night_stalker",
+    "name": "Night Stalker",
+    "attribute": 0,
+    "sample": "sounds/vo/night_stalker/nstalk_spawn_01.mp3"
+  },
+  {
+    "id": "nyx_assassin",
+    "name": "Nyx Assassin",
+    "attribute": 3,
+    "sample": "sounds/vo/nyx_assassin/nyx_spawn_01.mp3"
+  },
+  {
+    "id": "ogre_magi",
+    "name": "Ogre Magi",
+    "attribute": 0,
+    "sample": "sounds/vo/ogre_magi/ogm_arc_spawn_01.mp3"
+  },
+  {
+    "id": "omniknight",
+    "name": "Omniknight",
+    "attribute": 0,
+    "sample": "sounds/vo/omniknight/omni_spawn_01.mp3"
+  },
+  {
+    "id": "oracle",
+    "name": "Oracle",
+    "attribute": 2,
+    "sample": "sounds/vo/oracle/auto_orac_spawn_01.mp3"
+  },
+  {
+    "id": "obsidian_destroyer",
+    "name": "Outworld Destroyer",
+    "attribute": 2,
+    "sample": "sounds/vo/outworld_destroyer/odest_spawn_01.mp3"
+  },
+  {
+    "id": "pangolier",
+    "name": "Pangolier",
+    "attribute": 3,
+    "sample": "sounds/vo/pangolin/pangolin_spawn_01.mp3"
+  },
+  {
+    "id": "phantom_assassin",
+    "name": "Phantom Assassin",
+    "attribute": 1,
+    "sample": "sounds/vo/phantom_assassin/pa_asan_spawn_01.mp3"
+  },
+  {
+    "id": "phantom_lancer",
+    "name": "Phantom Lancer",
+    "attribute": 1,
+    "sample": "sounds/vo/phantom_lancer/plance_spawn_01.mp3"
+  },
+  {
+    "id": "phoenix",
+    "name": "Phoenix",
+    "attribute": 0,
+    "sample": "sounds/vo/phoenix/phoenix_bird_attack.mp3"
+  },
+  {
+    "id": "primal_beast",
+    "name": "Primal Beast",
+    "attribute": 0,
+    "sample": "sounds/vo/primal_beast/primal_spawn_01.mp3"
+  },
+  {
+    "id": "puck",
+    "name": "Puck",
+    "attribute": 2,
+    "sample": "sounds/vo/puck/puck_spawn_01.mp3"
+  },
+  {
+    "id": "pudge",
+    "name": "Pudge",
+    "attribute": 0,
+    "sample": "sounds/vo/pudge/pud_arc_spawn_01_01.mp3"
+  },
+  {
+    "id": "pugna",
+    "name": "Pugna",
+    "attribute": 2,
+    "sample": "sounds/vo/pugna/pugna_spawn_01.mp3"
+  },
+  {
+    "id": "queenofpain",
+    "name": "Queen of Pain",
+    "attribute": 2,
+    "sample": "sounds/vo/queenofpain/pain_spawn_01.mp3"
+  },
+  {
+    "id": "razor",
+    "name": "Razor",
+    "attribute": 1,
+    "sample": "sounds/vo/razor/raz_spawn_01.mp3"
+  },
+  {
+    "id": "riki",
+    "name": "Riki",
+    "attribute": 1,
+    "sample": "sounds/vo/riki/riki_spawn_01.mp3"
+  },
+  {
+    "id": "ringmaster",
+    "name": "Ringmaster",
+    "attribute": 2,
+    "sample": "sounds/vo/ringmaster/ringmaster_spawn_01_02.mp3"
+  },
+  {
+    "id": "rubick",
+    "name": "Rubick",
+    "attribute": 2,
+    "sample": "sounds/vo/rubick/rub_arc_spawn_01.mp3"
+  },
+  {
+    "id": "sand_king",
+    "name": "Sand King",
+    "attribute": 3,
+    "sample": "sounds/vo/sandking/skg_spawn_01.mp3"
+  },
+  {
+    "id": "shadow_demon",
+    "name": "Shadow Demon",
+    "attribute": 2,
+    "sample": "sounds/vo/shadow_demon/shadow_demon_spawn_01.mp3"
+  },
+  {
+    "id": "nevermore",
+    "name": "Shadow Fiend",
+    "attribute": 1,
+    "sample": "sounds/vo/nevermore/nev_arc_spawn_01.mp3"
+  },
+  {
+    "id": "shadow_shaman",
+    "name": "Shadow Shaman",
+    "attribute": 2,
+    "sample": "sounds/vo/shadowshaman/shad_spawn_01.mp3"
+  },
+  {
+    "id": "silencer",
+    "name": "Silencer",
+    "attribute": 2,
+    "sample": "sounds/vo/silencer/silen_spawn_01.mp3"
+  },
+  {
+    "id": "skywrath_mage",
+    "name": "Skywrath Mage",
+    "attribute": 2,
+    "sample": "sounds/vo/skywrath_mage/drag_spawn_01.mp3"
+  },
+  {
+    "id": "slardar",
+    "name": "Slardar",
+    "attribute": 0,
+    "sample": "sounds/vo/slardar/slar_spawn_01.mp3"
+  },
+  {
+    "id": "slark",
+    "name": "Slark",
+    "attribute": 1,
+    "sample": "sounds/vo/slark/slark_spawn_01.mp3"
+  },
+  {
+    "id": "snapfire",
+    "name": "Snapfire",
+    "attribute": 3,
+    "sample": "sounds/vo/snapfire/helmet_snapfire_move_01.mp3"
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "attribute": 1,
+    "sample": "sounds/vo/sniper/helmet_snip_spawn_01.mp3"
+  },
+  {
+    "id": "spectre",
+    "name": "Spectre",
+    "attribute": 1,
+    "sample": "sounds/vo/spectre/fs_spectre_wwa_spawn_01.mp3"
+  },
+  {
+    "id": "spirit_breaker",
+    "name": "Spirit Breaker",
+    "attribute": 0,
+    "sample": "sounds/vo/spirit_breaker/spir_spawn_01.mp3"
+  },
+  {
+    "id": "storm_spirit",
+    "name": "Storm Spirit",
+    "attribute": 2,
+    "sample": "sounds/vo/stormspirit/ss_spawn_01.mp3"
+  },
+  {
+    "id": "sven",
+    "name": "Sven",
+    "attribute": 0,
+    "sample": "sounds/vo/sven/sven_spawn_01.mp3"
+  },
+  {
+    "id": "techies",
+    "name": "Techies",
+    "attribute": 3,
+    "sample": "sounds/vo/techies/noba_tech_spawn_05.mp3"
+  },
+  {
+    "id": "templar_assassin",
+    "name": "Templar Assassin",
+    "attribute": 1,
+    "sample": "sounds/vo/templar_assassin/temp_spawn_01.mp3"
+  },
+  {
+    "id": "terrorblade",
+    "name": "Terrorblade",
+    "attribute": 1,
+    "sample": "sounds/vo/terrorblade/terr_morph_spawn_01.mp3"
+  },
+  {
+    "id": "tidehunter",
+    "name": "Tidehunter",
+    "attribute": 0,
+    "sample": "sounds/vo/tidehunter/tide_arc_spawn_01.mp3"
+  },
+  {
+    "id": "shredder",
+    "name": "Timbersaw",
+    "attribute": 0,
+    "sample": "sounds/vo/shredder/timb_spawn_01.mp3"
+  },
+  {
+    "id": "tinker",
+    "name": "Tinker",
+    "attribute": 2,
+    "sample": "sounds/vo/tinker/tink_spawn_01.mp3"
+  },
+  {
+    "id": "tiny",
+    "name": "Tiny",
+    "attribute": 0,
+    "sample": "sounds/vo/tiny/tiny_pres_t1_spawn_01.mp3"
+  },
+  {
+    "id": "treant",
+    "name": "Treant Protector",
+    "attribute": 0,
+    "sample": "sounds/vo/treant/treant_spawn_01.mp3"
+  },
+  {
+    "id": "troll_warlord",
+    "name": "Troll Warlord",
+    "attribute": 1,
+    "sample": "sounds/vo/troll_warlord/troll_spawn_01.mp3"
+  },
+  {
+    "id": "tusk",
+    "name": "Tusk",
+    "attribute": 0,
+    "sample": "sounds/vo/tusk/tusk_spawn_01.mp3"
+  },
+  {
+    "id": "abyssal_underlord",
+    "name": "Underlord",
+    "attribute": 0,
+    "sample": "sounds/vo/abyssal_underlord/abys_spawn_01.mp3"
+  },
+  {
+    "id": "undying",
+    "name": "Undying",
+    "attribute": 0,
+    "sample": "sounds/vo/undying/undying_big_spawn_01.mp3"
+  },
+  {
+    "id": "ursa",
+    "name": "Ursa",
+    "attribute": 1,
+    "sample": "sounds/vo/ursa/ursa_spawn_01.mp3"
+  },
+  {
+    "id": "vengefulspirit",
+    "name": "Vengeful Spirit",
+    "attribute": 1,
+    "sample": "sounds/vo/vengefulspirit/imperia_spawn_01.mp3"
+  },
+  {
+    "id": "venomancer",
+    "name": "Venomancer",
+    "attribute": 3,
+    "sample": "sounds/vo/venomancer/venm_spawn_01.mp3"
+  },
+  {
+    "id": "viper",
+    "name": "Viper",
+    "attribute": 1,
+    "sample": "sounds/vo/viper/vipe_spawn_01.mp3"
+  },
+  {
+    "id": "visage",
+    "name": "Visage",
+    "attribute": 3,
+    "sample": "sounds/vo/visage/visa_spawn_01.mp3"
+  },
+  {
+    "id": "void_spirit",
+    "name": "Void Spirit",
+    "attribute": 3,
+    "sample": "sounds/vo/void_spirit/voidspir_spawn_01.mp3"
+  },
+  {
+    "id": "warlock",
+    "name": "Warlock",
+    "attribute": 2,
+    "sample": "sounds/vo/warlock/warl_spawn_01.mp3"
+  },
+  {
+    "id": "weaver",
+    "name": "Weaver",
+    "attribute": 1,
+    "sample": "sounds/vo/weaver/weav_spawn_01.mp3"
+  },
+  {
+    "id": "windrunner",
+    "name": "Windranger",
+    "attribute": 3,
+    "sample": "sounds/vo/windrunner/wind_spawn_01.mp3"
+  },
+  {
+    "id": "winter_wyvern",
+    "name": "Winter Wyvern",
+    "attribute": 2,
+    "sample": "sounds/vo/winter_wyvern/winwyv_spawn_01.mp3"
+  },
+  {
+    "id": "witch_doctor",
+    "name": "Witch Doctor",
+    "attribute": 2,
+    "sample": "sounds/vo/witchdoctor/wdoc_spawn_01.mp3"
+  },
+  {
+    "id": "skeleton_king",
+    "name": "Wraith King",
+    "attribute": 0,
+    "sample": "sounds/vo/skeleton_king/skel_arc_spawn_01.mp3"
+  },
+  {
+    "id": "zuus",
+    "name": "Zeus",
+    "attribute": 2,
+    "sample": "sounds/vo/zuus/zuus_arc_spawn_01.mp3"
+  }
+]

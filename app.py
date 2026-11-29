@@ -10,16 +10,13 @@ from tkinter import messagebox, simpledialog, ttk
 
 import characters
 import engine
+from catalog import ACCENT, BG, MUTED, PANEL, TEXT as FG, Catalog
+from hero_effects import hero_effect
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_FILE = os.path.join(HERE, "settings.json")
 VBCABLE_URL = "https://vb-audio.com/Cable/"
 
-BG = "#16181d"
-PANEL = "#1f232b"
-FG = "#e6e6e6"
-MUTED = "#8b93a1"
-ACCENT = "#e0693a"
 GOOD = "#3fb950"
 
 
@@ -43,12 +40,16 @@ class App:
         self._loading = False
 
         root.title("Voice Morph - Character Voice Changer")
-        root.geometry("1040x720")
-        root.minsize(900, 600)
+        root.geometry("1210x790")
+        root.minsize(1100, 745)
         root.configure(bg=BG)
         self._style()
         self._build()
         self._refresh_chars(select=self.settings.get("character", "Butcher Brute"))
+        saved_hero = next((hero for hero in self.catalog.heroes
+                           if hero["id"] == self.settings.get("hero_id")), None)
+        if saved_hero:
+            self._on_hero(saved_hero)
         self._init_devices()
         root.protocol("WM_DELETE_WINDOW", self._on_close)
         self._tick()
@@ -65,18 +66,16 @@ class App:
         s.configure("Panel.TLabel", background=PANEL)
         s.configure("Muted.TLabel", background=PANEL, foreground=MUTED)
         s.configure("Title.TLabel", background=BG, foreground=FG, font=("Segoe UI Semibold", 13))
+        s.configure("CatalogTitle.TLabel", background=BG, foreground=FG, font=("Segoe UI Semibold", 29))
+        s.configure("CatalogPath.TLabel", background=BG, foreground=MUTED, font=("Segoe UI", 10))
         s.configure("Big.TLabel", background=PANEL, foreground=ACCENT, font=("Segoe UI Semibold", 16))
         s.configure("TLabelframe", background=PANEL, bordercolor="#333")
         s.configure("TLabelframe.Label", background=PANEL, foreground=MUTED)
-        s.configure("Treeview", background=PANEL, fieldbackground=PANEL, foreground=FG, rowheight=30,
-                    borderwidth=0, font=("Segoe UI", 11))
-        s.configure("Treeview.Heading", background=BG, foreground=MUTED, relief="flat")
-        s.map("Treeview", background=[("selected", ACCENT)], foreground=[("selected", "white")])
-        s.configure("TButton", background="#2d333d", foreground=FG, borderwidth=0, padding=6)
-        s.map("TButton", background=[("active", "#3a414d")])
-        s.configure("Accent.TButton", background=ACCENT, foreground="white", font=("Segoe UI Semibold", 11),
+        s.configure("TButton", background="#2a263b", foreground=FG, borderwidth=0, padding=8)
+        s.map("TButton", background=[("active", "#3b3256")], foreground=[("disabled", "#8b849d")])
+        s.configure("Accent.TButton", background=ACCENT, foreground=BG, font=("Segoe UI Semibold", 11),
                     padding=8)
-        s.map("Accent.TButton", background=[("active", "#f07d4f")])
+        s.map("Accent.TButton", background=[("active", "#cbbbff")])
         s.configure("TCombobox", fieldbackground=PANEL, background="#2d333d", foreground=FG, arrowcolor=FG)
         s.configure("TCheckbutton", background=PANEL, foreground=FG)
         self.root.option_add("*TCombobox*Listbox.background", PANEL)
@@ -84,49 +83,30 @@ class App:
 
     def _build(self):
         root = self.root
-        main = ttk.Frame(root, padding=10)
+        main = ttk.Frame(root, padding=20)
         main.pack(fill="both", expand=True)
-        main.columnconfigure(0, weight=2, uniform="c")
-        main.columnconfigure(1, weight=3, uniform="c")
+        main.columnconfigure(0, weight=3, uniform="c")
+        main.columnconfigure(1, weight=2, uniform="c")
         main.rowconfigure(0, weight=1)
 
-        # ---- left: characters
-        left = ttk.Frame(main)
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
-        ttk.Label(left, text="Characters", style="Title.TLabel").pack(anchor="w", pady=(0, 6))
-        self.search = tk.StringVar()
-        self.search.trace_add("write", lambda *_: self._refresh_chars(select=self.current and self.current["name"]))
-        e = tk.Entry(left, textvariable=self.search, bg=PANEL, fg=FG, insertbackground=FG, relief="flat",
-                     font=("Segoe UI", 10))
-        e.pack(fill="x", pady=(0, 6), ipady=4)
-        tree_frame = ttk.Frame(left)
-        tree_frame.pack(fill="both", expand=True)
-        self.tree = ttk.Treeview(tree_frame, columns=("name", "game"), show="headings", selectmode="browse")
-        self.tree.heading("name", text="Name")
-        self.tree.heading("game", text="Style")
-        self.tree.column("name", width=180)
-        self.tree.column("game", width=120)
-        sb = ttk.Scrollbar(tree_frame, orient="vertical", command=self.tree.yview)
-        self.tree.configure(yscrollcommand=sb.set)
-        self.tree.pack(side="left", fill="both", expand=True)
-        sb.pack(side="right", fill="y")
-        self.tree.bind("<<TreeviewSelect>>", self._on_select)
+        self.catalog = Catalog(main, self._on_select, self._on_hero, self._preview_device)
+        self.catalog.grid(row=0, column=0, sticky="nsew", padx=(0, 22))
 
-        desc = ttk.Frame(left, style="Panel.TFrame", padding=10)
-        desc.pack(fill="x", pady=(8, 0))
+        right = ttk.Frame(main)
+        right.grid(row=0, column=1, sticky="nsew")
+        right.rowconfigure(3, weight=1)
+        right.columnconfigure(0, weight=1)
+        ttk.Label(right, text="Live microphone", style="Title.TLabel").grid(
+            row=0, column=0, sticky="w", pady=(3, 10))
+        desc = ttk.Frame(right, style="Panel.TFrame", padding=12)
+        desc.grid(row=1, column=0, sticky="ew", pady=(0, 12))
         self.lbl_name = ttk.Label(desc, text="", style="Big.TLabel")
         self.lbl_name.pack(anchor="w")
         self.lbl_desc = ttk.Label(desc, text="", style="Muted.TLabel", wraplength=360, justify="left")
         self.lbl_desc.pack(anchor="w", pady=(2, 0))
 
-        # ---- right: routing + tweak
-        right = ttk.Frame(main)
-        right.grid(row=0, column=1, sticky="nsew")
-        right.rowconfigure(1, weight=1)
-        right.columnconfigure(0, weight=1)
-
         route = ttk.LabelFrame(right, text=" Audio routing ", padding=10)
-        route.grid(row=0, column=0, sticky="ew")
+        route.grid(row=2, column=0, sticky="ew")
         route.columnconfigure(1, weight=1)
         self.cb_api = self._combo(route, 0, "Audio driver")
         self.cb_in = self._combo(route, 1, "Your microphone")
@@ -148,14 +128,14 @@ class App:
         self.meter_in = self._meter(meters, "MIC")
         self.meter_out = self._meter(meters, "OUT")
 
-        self.lbl_status = ttk.Label(route, text="", style="Muted.TLabel", wraplength=560, justify="left")
+        self.lbl_status = ttk.Label(route, text="", style="Muted.TLabel", wraplength=365, justify="left")
         self.lbl_status.grid(row=5, column=0, columnspan=2, sticky="w", pady=(8, 0))
         self.lbl_link = tk.Label(route, text="", fg=ACCENT, bg=PANEL, cursor="hand2", font=("Segoe UI", 10, "underline"))
         self.lbl_link.grid(row=6, column=0, columnspan=2, sticky="w")
         self.lbl_link.bind("<Button-1>", lambda e: webbrowser.open(VBCABLE_URL))
 
         tweak = ttk.LabelFrame(right, text=" Tweak this voice (changes are live) ", padding=(10, 6))
-        tweak.grid(row=1, column=0, sticky="nsew", pady=(10, 0))
+        tweak.grid(row=3, column=0, sticky="nsew", pady=(10, 0))
         tweak.rowconfigure(0, weight=1)
         tweak.columnconfigure(0, weight=1)
         canvas = tk.Canvas(tweak, bg=PANEL, highlightthickness=0)
@@ -167,7 +147,10 @@ class App:
         canvas.configure(yscrollcommand=vsb.set)
         canvas.grid(row=0, column=0, sticky="nsew")
         vsb.grid(row=0, column=1, sticky="ns")
-        canvas.bind_all("<MouseWheel>", lambda e: canvas.yview_scroll(int(-e.delta / 120), "units"))
+        def scroll_controls(event):
+            if event.widget == canvas or str(event.widget).startswith(str(inner) + "."):
+                canvas.yview_scroll(int(-event.delta / 120), "units")
+        canvas.bind_all("<MouseWheel>", scroll_controls)
         inner.columnconfigure(1, weight=1)
         inner.columnconfigure(3, weight=1)
         for i, (key, label, lo, hi, _default, res) in enumerate(engine.PARAMS):
@@ -180,10 +163,10 @@ class App:
             self.sliders[key] = sc
 
         btns = ttk.Frame(right)
-        btns.grid(row=2, column=0, sticky="ew", pady=(8, 0))
-        ttk.Button(btns, text="Save as new character...", command=self._save_as).pack(side="left")
-        ttk.Button(btns, text="Revert changes", command=self._revert).pack(side="left", padx=6)
-        self.btn_delete = ttk.Button(btns, text="Delete my character", command=self._delete)
+        btns.grid(row=4, column=0, sticky="ew", pady=(8, 0))
+        ttk.Button(btns, text="Save as…", command=self._save_as).pack(side="left")
+        ttk.Button(btns, text="Revert", command=self._revert).pack(side="left", padx=6)
+        self.btn_delete = ttk.Button(btns, text="Delete preset", command=self._delete)
         self.btn_delete.pack(side="left")
 
     def _combo(self, parent, row, label):
@@ -204,30 +187,22 @@ class App:
     # ------------------------------------------------------------------ characters
     def _refresh_chars(self, select=None):
         self.chars = characters.all_characters()
-        q = self.search.get().strip().lower() if hasattr(self, "search") else ""
-        self.tree.delete(*self.tree.get_children())
-        for i, c in enumerate(self.chars):
-            if q and q not in c["name"].lower() and q not in c.get("game", "").lower():
-                continue
-            name = c["name"] if c["builtin"] else "★ " + c["name"]
-            self.tree.insert("", "end", iid=str(i), values=(name, c.get("game", "")))
-        target = next((str(i) for i, c in enumerate(self.chars) if c["name"] == select), None)
-        if target and self.tree.exists(target):
-            self.tree.selection_set(target)
-            self.tree.see(target)
-        elif self.tree.get_children() and not q:
-            self.tree.selection_set(self.tree.get_children()[0])
+        self.catalog.presets = self.chars
+        if self.catalog.path == "studio":
+            self.catalog.render()
+        target = next((c for c in self.chars if c["name"] == select), self.chars[0])
+        self._on_select(target)
 
-    def _on_select(self, _e=None):
-        sel = self.tree.selection()
-        if not sel:
-            return
-        c = self.chars[int(sel[0])]
+    def _on_select(self, c):
         self.current = c
         self.lbl_name.configure(text=c["name"])
         self.lbl_desc.configure(text=c.get("desc", ""))
         self.btn_delete.state(["disabled"] if c["builtin"] else ["!disabled"])
         self._apply_params(engine.full_params(c.get("params", {})))
+
+    def _on_hero(self, hero):
+        if (self.current or {}).get("hero_id") != hero["id"]:
+            self._on_select(hero_effect(hero))
 
     def _apply_params(self, p):
         # keep the user's mic gain / gate across character switches
@@ -320,6 +295,17 @@ class App:
     def _dev_index(self, devices, name):
         return next((i for i, n in devices if n == name), None)
 
+    def _preview_device(self):
+        preferred = self._dev_index(self.outputs, self.cb_mon.get())
+        if preferred is not None and self._is_playback_device(self.cb_mon.get()):
+            return preferred
+        return next((i for i, name in self.outputs if self._is_playback_device(name)
+                     and any(word in name.casefold() for word in ("speaker", "headphone", "headset"))), None)
+
+    @staticmethod
+    def _is_playback_device(name):
+        return not any(word in name.casefold() for word in ("cable", "virtual", "voicemeeter"))
+
     def _check_routing(self):
         has_cable = any("cable" in n.lower() for _, n in self.outputs)
         out = self.cb_out.get().lower()
@@ -375,7 +361,8 @@ class App:
 
     def _save_settings(self):
         data = {"hostapi": self.cb_api.get(), "input": self.cb_in.get(), "output": self.cb_out.get(),
-                "monitor": self.cb_mon.get(), "character": self.current["name"] if self.current else None}
+                "monitor": self.cb_mon.get(), "character": self.current["name"] if self.current else None,
+                "hero_id": (self.current or {}).get("hero_id")}
         try:
             with open(SETTINGS_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, indent=2)
@@ -384,6 +371,7 @@ class App:
 
     def _on_close(self):
         self._save_settings()
+        self.catalog.close()
         self.eng.stop()
         self.root.destroy()
 

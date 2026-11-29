@@ -10,7 +10,29 @@ Dota 2 / Discord / Steam / any app records from ◄── "CABLE Output" ◄┘
 1. **Install VB-Audio Virtual Cable** (free): https://vb-audio.com/Cable/. Run `VBCABLE_Setup_x64.exe` as administrator, then reboot.
    This creates a fake microphone that the app sends your changed voice into.
 2. Install **Python 3.10+** from python.org (tick "Add to PATH").
-3. Double-click **`run.bat`**. The first run installs `numpy`, `scipy` and `sounddevice`.
+3. Double-click **`run.bat`**. The first run installs the Python dependencies.
+
+## Voice library
+
+Open **Games → Dota 2** to browse the Valve roster. Search by hero name and select
+a card to apply its approximate effect to the live microphone. Click **Play original**
+to hear that hero's recorded in-game voice.
+Previews play on a physical speaker or headphone output. Portraits and samples
+are downloaded on demand and cached locally in `.media-cache/`.
+
+**Voice Studio** contains the adjustable microphone effects and saved presets.
+Hero effects can also be adjusted or saved as custom presets. **Films** currently contains no titles.
+
+Hero portraits and roster come from [Valve](https://www.dota2.com/heroes).
+The [Dota 2 sounds archive](https://huggingface.co/datasets/Sqls1/dota2-sounds)
+indexes the original Valve recordings. Run `python build_dota_catalog.py` to refresh
+the roster and sample index.
+
+Games and Dota 2 cover art comes from Valve. The Films and Voice Studio covers
+were made with the built-in image generator using these prompts:
+
+- Films: “Photoreal cinematic wide header photograph of an empty independent movie theater, rows of dark cherry red seats and warm amber aisle lamps, faint violet movie screen glow, elevated visual contrast. The tightly framed main subject must stay near the center, suitable for cropping to 2:1. No text, signage, people, or logos.”
+- Voice Studio: “Photoreal cinematic wide header photograph of a podcast and voice recording studio, close-up black condenser microphone at center with violet rim light and dim teal-lit mixing controls behind, richly textured and suitable for cropping to 2:1. No text, signage, people, or logos.”
 
 ## Use it
 1. In the app:
