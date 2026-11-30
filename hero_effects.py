@@ -79,6 +79,52 @@ def _build_effects():
 _HERO_PARAMS = _build_effects()
 
 
+_AMOUNTS = ("sub_mix", "high_mix", "growl_depth", "ring_mix", "echo_mix", "reverb_mix")
+_EQ = ("low_db", "mid_db", "high_db")
+
+
+def hybrid_params(classic: dict, intensity: float = 1.0) -> dict:
+    """Effects to run after neural conversion.
+
+    The neural model already reproduces the character's timbre and pitch, so the
+    pitch shift is dropped and distortion/EQ are softened; layering, growl, ring
+    modulation, echo and reverb (which the model does not reproduce reliably)
+    are kept. `intensity` (0..1.5) scales every effect amount.
+    """
+    out = {key: value for key, value in classic.items()
+           if key not in ("pitch", "input_gain_db", "gate_db")}
+    for key in ("sub_mix", "growl_depth"):
+        if key in out:
+            out[key] *= 0.6
+    for key in _EQ:
+        if key in out:
+            out[key] *= 0.5
+    if "drive" in out:
+        out["drive"] = 1.0 + (out["drive"] - 1.0) * 0.5
+    return scale_effects(out, intensity)
+
+
+def scale_effects(params: dict, intensity: float) -> dict:
+    """Scale effect amounts, EQ and distortion of a (hybrid) profile; 1.0 = unchanged."""
+    k = max(0.0, min(1.5, float(intensity)))
+    out = dict(params)
+    for key in _AMOUNTS:
+        if key in out:
+            out[key] = min(1.0, out[key] * k)
+    for key in _EQ:
+        if key in out:
+            out[key] *= k
+    if "drive" in out:
+        out["drive"] = 1.0 + (out["drive"] - 1.0) * k
+    if "bits" in out:
+        out["bits"] = 16.0 - (16.0 - out["bits"]) * min(1.0, k)
+    return out
+
+
+def hybrid_effect(hero_id: str, intensity: float = 1.0) -> dict:
+    return hybrid_params(_HERO_PARAMS.get(hero_id, {}), intensity)
+
+
 def hero_effect(hero):
     hero_id = hero["id"]
     return {

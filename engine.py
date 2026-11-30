@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import threading
+import time
 
 import numpy as np
 from scipy.signal import lfilter
@@ -422,14 +423,19 @@ class VoiceChain:
 class SampleFifo:
     """Thread-safe mono ring FIFO that bridges streams with different block timing."""
 
-    def __init__(self, capacity: int, max_latency: int):
+    def __init__(self, capacity: int, max_latency: int, prime: int = 0):
         self.buf = np.zeros(capacity, dtype=np.float32)
         self.cap = capacity
         self.max_latency = max_latency
+        self.prime = prime  # samples to collect before (re)starting playback; 0 = one pop's worth
         self.r = 0
         self.count = 0
         self.lock = threading.Lock()
         self.primed = False
+        self.underruns = 0  # pops that ran dry after playback had started
+        self.overruns = 0   # times old audio was dropped to bound latency
+        self.depth_sum = 0  # for average buffered latency
+        self.depth_pops = 0
 
     def push(self, x: np.ndarray):
         with self.lock:
@@ -443,17 +449,20 @@ class SampleFifo:
             self.buf[:n - first] = x[first:]
             self.count += n
             if self.count > self.max_latency:  # drop oldest to keep latency bounded
-                drop = self.count - self.max_latency // 2
+                drop = self.count - max(self.max_latency // 2, self.prime)
                 self.r = (self.r + drop) % self.cap
                 self.count -= drop
+                self.overruns += 1
 
     def pop(self, n: int) -> np.ndarray:
         out = np.zeros(n, dtype=np.float32)
         with self.lock:
             if not self.primed:
-                if self.count < n:
+                if self.count < max(n, self.prime):
                     return out
                 self.primed = True
+            self.depth_sum += self.count
+            self.depth_pops += 1
             m = min(n, self.count)
             first = min(m, self.cap - self.r)
             out[:first] = self.buf[self.r:self.r + first]
@@ -462,7 +471,34 @@ class SampleFifo:
             self.count -= m
             if m < n:
                 self.primed = False  # underrun: re-prime to avoid choppy audio
+                self.underruns += 1
         return out
+
+    def read_exact(self, out: np.ndarray) -> bool:
+        """Fill `out` completely if enough samples are queued (no priming, no padding)."""
+        n = len(out)
+        with self.lock:
+            if self.count < n:
+                return False
+            first = min(n, self.cap - self.r)
+            out[:first] = self.buf[self.r:self.r + first]
+            out[first:] = self.buf[:n - first]
+            self.r = (self.r + n) % self.cap
+            self.count -= n
+        return True
+
+    def take_stats(self) -> dict:
+        """Counters since the last call (average depth in samples)."""
+        with self.lock:
+            stats = {"underruns": self.underruns, "overruns": self.overruns,
+                     "depth": self.depth_sum / self.depth_pops if self.depth_pops else float(self.count)}
+            self.underruns = self.overruns = self.depth_sum = self.depth_pops = 0
+        return stats
+
+    def clear(self):
+        with self.lock:
+            self.r = self.count = 0
+            self.primed = False
 
 
 def list_hostapis():
@@ -492,6 +528,24 @@ class AudioEngine:
         self.out_level = 0.0
         self.running = False
         self.error = None
+        self.proc_ms = np.zeros(500)  # ring of per-block processing times (preallocated)
+        self.proc_n = 0
+
+    def stats(self) -> dict:
+        """Measured DSP time per block and estimated mic->output latency (ms)."""
+        n = min(self.proc_n, len(self.proc_ms))
+        if not n or not self.streams:
+            return {}
+        t = self.proc_ms[:n]
+        lat = 0.0
+        for st in self.streams[:2]:  # input + main output, as reported by PortAudio
+            lat += (st.latency if isinstance(st.latency, float) else st.latency[0]) * 1000
+        depth = self.fifos[0].count / self.fs * 1000 if self.fifos else 0.0
+        shift = 21.0 if self.chain.p.get("pitch", 0) or self.chain.p.get("sub_mix", 0) \
+            or self.chain.p.get("high_mix", 0) else 0.0  # pitch shifter averages half its window
+        return {"block_ms": self.block / self.fs * 1000, "median": float(np.median(t)),
+                "p99": float(np.percentile(t, 99)), "max": float(t.max()),
+                "latency_ms": lat + depth + self.block / self.fs * 1000 + shift}
 
     def set_params(self, params: dict):
         self.chain.update(params)
@@ -514,7 +568,10 @@ class AudioEngine:
             outputs.append((monitor_dev, monitor_gain))
         self.fifos = [SampleFifo(self.fs, max_latency=int(self.fs * 0.08)) for _ in outputs]
 
+        self.proc_n = 0
+
         def in_cb(indata, frames, time_info, status):
+            t0 = time.perf_counter()
             x = indata[:, 0]
             self.in_level = float(np.max(np.abs(x))) if frames else 0.0
             try:
@@ -523,6 +580,8 @@ class AudioEngine:
                 self.error = repr(e)
                 y = np.zeros(frames, dtype=np.float32)
             self.out_level = float(np.max(np.abs(y))) if frames else 0.0
+            self.proc_ms[self.proc_n % len(self.proc_ms)] = (time.perf_counter() - t0) * 1000
+            self.proc_n += 1
             for f in self.fifos:
                 f.push(y)
 
