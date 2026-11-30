@@ -14,17 +14,50 @@ Dota 2 / Discord / Steam / any app records from ◄── "CABLE Output" ◄┘
 
 ## Voice library
 
-Open **Games → Dota 2**, search for a hero, then choose **Neural (Seed-VC)** and
-press **Start**. The local model uses the hero's recorded samples as a reference
-for the timbre of your live speech. Select another hero to change the reference
-while running. **Play original** plays the original clip separately.
-Previews play on a physical speaker or headphone output. Portraits and samples
-are downloaded on demand and cached locally in `.media-cache/`.
+Open **Games → Dota 2**, search for a hero, pick a mode in the dropdown and press
+**Start**. Select another hero to switch voices while running. **Play original**
+plays the hero's original clip. Previews play on a physical speaker or headphone
+output. Portraits and samples are downloaded on demand and cached in `.media-cache/`.
 
 **Voice Studio** contains the adjustable microphone effects and saved presets.
 Hero effects can also be adjusted or saved as custom presets. **Films** currently contains no titles.
 
-### Local neural conversion
+### Voice engines and modes
+
+| Mode | Engine | Needs | Latency (measured on an i7-1260P laptop) |
+|---|---|---|---|
+| **Auto** | picks the best profile this PC sustains (see *Advanced… → Run benchmark*) | – | – |
+| **Ultra Performance** | classic DSP effects | nothing | ~30-50 ms, <1 ms CPU per 10 ms |
+| **Low Latency** | MeanVC2 40 ms model, 1 sampling step | CPU | ~170 ms algorithmic + processing |
+| **Balanced** | MeanVC2 40 ms model, 2 steps | CPU | ~170 ms algorithmic + processing |
+| **Maximum Quality** | MeanVC2 120 ms model, 2 steps | CPU | ~250 ms algorithmic + processing |
+| **Seed-VC** | Seed-VC Realtime (diffusion) | fast CPU or NVIDIA GPU | 0.3-1 s |
+
+MeanVC2 changes the *timbre* of your voice to the hero's (zero-shot, from the hero's
+own lines) while keeping your words and rhythm. The sliders then shape the
+**hybrid effects** that run after the model (layers, growl, ring modulation,
+echo, reverb, EQ); **Effects %** scales them. If MeanVC2 cannot keep up, or the
+worker stops, the app switches to classic effects instead of going silent.
+The performance line under the meters shows the measured block time, real-time
+factor, estimated latency, CPU and RAM of the running engine.
+
+### MeanVC2 setup (recommended neural engine, CPU only)
+
+1. From PowerShell in this folder run
+   `powershell -NoProfile -ExecutionPolicy Bypass -File .\setup_meanvc2.ps1`
+   (Python 3.12 or 3.11; about 2.3 GB of downloads, resumable, every file checksum-verified;
+   add `-Cuda` for an NVIDIA build). Set `VOICE_MORPH_MEANVC2_HOME` to install elsewhere.
+2. Prepare character voices once: click **Prepare voice** on a hero, or run
+   `.\.venv\Scripts\python.exe prepare_voice_pack.py --representative` (8 heroes) or
+   `prepare_voice_pack.py` (all heroes). Each hero gets `voice_packs/dota2/<hero>/` with a
+   cleaned reference, analysis, hybrid effect profile, speaker embedding and validation report.
+   Re-running only redoes what changed.
+3. Optionally open **Advanced… → Run benchmark** so **Auto** knows what this PC sustains.
+
+Everything runs offline after these steps. Details, measurements and design decisions:
+[docs/neural-engines.md](docs/neural-engines.md).
+
+### Seed-VC (high-end / GPU)
 
 Install Python 3.10, then from PowerShell run
 `powershell -NoProfile -ExecutionPolicy Bypass -File .\setup_neural.ps1`.
@@ -96,3 +129,10 @@ You can name it anything, for example "Pudge". Saving with a built-in's name rep
 * Monster voices work best with a little mic gain and the noise gate around −50 dB, so keyboard noise stays out.
 * Total added latency is about 30–50 ms, which is fine for game voice chat.
 * Run `python test_engine.py` to check the DSP (pitch accuracy, stability, speed).
+
+## Tests and benchmarks
+* Main app: `.\.venv\Scripts\python.exe -m unittest test_app test_voice_pack` and `python test_engine.py`.
+* MeanVC2 (skipped if not installed): `.neural\meanvc2\venv\Scripts\python.exe -m unittest test_meanvc`
+  (matches upstream MeanVC2 output, ONNX vs PyTorch, speaker switching, long streams, worker modes).
+* Quality comparison: `.neural\meanvc2\venv\Scripts\python.exe evaluate_voices.py my_voice.wav --heroes pudge axe`
+  renders source / classic / MeanVC2 profiles / hybrid for each hero and writes `eval_out/summary.md`.

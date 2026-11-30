@@ -12,6 +12,9 @@ import sounddevice as sd
 import soundfile as sf
 
 from engine import VoiceChain
+import json
+
+import neural
 from neural import HERE, PYTHON, RUNTIME, SOURCE, worker_env
 
 MAX_SECONDS = 8
@@ -36,6 +39,10 @@ class Recording(ttk.LabelFrame):
         self.record.pack(side="left")
         self.play = ttk.Button(self, text="Play recording", command=self.toggle_play, state="disabled")
         self.play.pack(side="left", padx=8)
+        self.play_raw = ttk.Button(self, text="Play my take", command=lambda: self.toggle_play(raw=True),
+                                   state="disabled")
+        self.play_raw.pack(side="left")
+        self.raw = None
         self.status = ttk.Label(self, text=f"Up to {MAX_SECONDS}s", style="Muted.TLabel", wraplength=145)
         self.status.pack(side="left", fill="x", expand=True)
 
@@ -54,7 +61,8 @@ class Recording(ttk.LabelFrame):
         self.rate = round(sd.query_devices(device, "input")["default_samplerate"])
         self.take = np.empty(self.rate * MAX_SECONDS, dtype=np.float32)
         self.length = 0
-        self.hero = self.app.current["hero_id"] if self.app._uses_neural() else None
+        self.plan = self.app._plan()
+        self.hero = self.app.current["hero_id"] if self.plan["engine"] == "seedvc" else None
         self.params = dict(self.app.params)
         self.bypass = self.app.bypass.get()
         try:
@@ -69,6 +77,7 @@ class Recording(ttk.LabelFrame):
             return
         self.result = None
         self.play.state(["disabled"])
+        self.play_raw.state(["disabled"])
         self.record.configure(text="Stop recording")
         self.status.configure(text="Recording…")
 
@@ -86,7 +95,12 @@ class Recording(ttk.LabelFrame):
             return
         self.record.state(["disabled"])
         self.status.configure(text="Processing recording…")
-        audio = self.take[:self.length]
+        audio = self.take[:self.length].copy()
+        self.raw = (audio, self.rate)
+        self.play_raw.state(["!disabled"])
+        if self.plan["engine"] == "meanvc2":
+            self.start_meanvc(audio)
+            return
         if not self.hero:
             self.job = self.pool.submit(render_classic, audio, self.rate, self.params, self.bypass)
             return
@@ -106,6 +120,25 @@ class Recording(ttk.LabelFrame):
                 )
         except (OSError, RuntimeError):
             self.finish_processing(error="Couldn't start Seed-VC.")
+
+    def start_meanvc(self, audio):
+        """Convert the take with the same MeanVC2 profile and effects as live mode."""
+        cfg = self.plan["config"]
+        options = {"model": cfg["model"], "block": cfg["block"], "steps": cfg["steps"],
+                   "backend": self.app.advanced["backend"], "effects": self.params}
+        try:
+            RUNTIME.mkdir(parents=True, exist_ok=True)
+            self.temp = TemporaryDirectory(prefix="voice-morph-", dir=RUNTIME)
+            folder = Path(self.temp.name)
+            sf.write(folder / "input.wav", audio, self.rate, subtype="FLOAT")
+            with (folder / "render.log").open("wb") as log:
+                self.process = subprocess.Popen(
+                    neural.meanvc_command("render", self.app._pack_dir(), folder / "input.wav",
+                                          folder / "output.wav", json.dumps(options)),
+                    cwd=HERE, env=worker_env(), stdout=log, stderr=subprocess.STDOUT,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except (OSError, RuntimeError):
+            self.finish_processing(error="Couldn't start MeanVC2.")
 
     def finish_processing(self, result=None, error=None):
         self.job = self.process = None
@@ -138,7 +171,7 @@ class Recording(ttk.LabelFrame):
             self.stop_playback()
             self.status.configure(text="Ready to play")
 
-    def toggle_play(self):
+    def toggle_play(self, raw=False):
         if self.playback:
             self.stop_playback()
             self.status.configure(text="Ready to play")
@@ -147,7 +180,7 @@ class Recording(ttk.LabelFrame):
         if device is None:
             self.status.configure(text="Choose headphones or speakers.")
             return
-        audio, rate = self.result
+        audio, rate = self.raw if raw else self.result
         self.app.catalog.stop_sample()
         try:
             output_rate = round(sd.query_devices(device, "output")["default_samplerate"])
